@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SaM Web Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app">
+        <header class="app-header">
+            <h1>SaM Web Simulator</h1>
+            <div class="header-tools">
+                <a class="manual-link" href="SamDesign-2.6.2.pdf" target="_blank" rel="noopener">SaM Design Document</a>
+                <div id="status" class="status">Connecting…</div>
+            </div>
+        </header>
+        <section class="controls">
+            <div class="control-group">
+                <button id="openButton">Open Sam File</button>
+                <input type="file" id="programFile" accept=".sam,.txt" hidden>
+            </div>
+            <div class="control-group">
+                <button id="runButton">Run</button>
+                <button id="captureButton">Capture</button>
+                <button id="stepButton">Step</button>
+                <button id="stopButton">Stop</button>
+                <button id="resetButton">Reset</button>
+                <button id="scratchpadToggleButton" type="button">Show Scratchpad</button>
+            </div>
+            <div class="control-group">
+                <label>Delay (ms)
+                    <input type="number" id="delayInput" min="0" step="10" value="64">
+                </label>
+            </div>
+        </section>
+        <section id="scratchpadSection" class="scratchpad hidden">
+            <div class="scratchpad-header">
+                <h2>Scratchpad</h2>
+                <div class="scratchpad-actions">
+                    <button id="scratchpadRunButton" type="button">Execute Scratchpad</button>
+                    <button id="scratchpadClearButton" type="button">Clear</button>
+                </div>
+            </div>
+            <textarea id="scratchpadInput" placeholder="Enter SaM assembly here" spellcheck="false"></textarea>
+        </section>
+        <section class="workspace">
+            <div class="panel panel-program" id="programPanel">
+                <div class="panel-title">Program</div>
+                <ul id="programList" class="panel-body program-list"></ul>
+            </div>
+            <div class="panel panel-stack" id="stackPanel">
+                <div class="panel-title">Stack</div>
+                <div class="panel-body">
+                    <table id="stackTable"></table>
+                </div>
+            </div>
+            <div class="panel panel-heap" id="heapPanel">
+                <div class="panel-title">Heap</div>
+                <div id="heapContent" class="panel-body heap-content"></div>
+            </div>
+            <div class="panel panel-registers" id="registerPanel">
+                <div class="panel-title">Registers</div>
+                <div class="panel-body">
+                    <table id="registerTable"></table>
+                </div>
+            </div>
+            <div class="panel panel-capture hidden" id="capturePanel">
+                <div class="panel-title capture-title">
+                    <div class="capture-title-handle" id="captureDragHandle">Capture Timeline</div>
+                    <div class="capture-toolbar">
+                        <span id="captureMeta" class="capture-meta">No capture data.</span>
+                        <div class="capture-toolbar-buttons">
+                            <button id="captureCollapseButton" type="button">Collapse</button>
+                            <button id="captureExpandButton" type="button">Expand</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-body capture-body">
+                    <ul id="captureList" class="capture-list"></ul>
+                    <div class="capture-details">
+                        <div id="captureSummary" class="capture-summary">Run a capture to populate this view.</div>
+                        <div class="capture-subsection">
+                            <div class="capture-subtitle">Registers</div>
+                            <div class="capture-table">
+                                <table id="captureRegisters"></table>
+                            </div>
+                        </div>
+                        <div class="capture-subsection">
+                            <div class="capture-subtitle">Stack</div>
+                            <div class="capture-table">
+                                <table id="captureStack"></table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel console" id="consolePanel">
+                <div class="panel-title">Console</div>
+                <pre id="consoleOutput" class="panel-body"></pre>
+            </div>
+        </section>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>

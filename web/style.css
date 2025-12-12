@@ -1,0 +1,512 @@
+:root {
+  --bg: #0b0e14;
+  --panel-bg: #111624;
+  --panel-border: #1f2636;
+  --text: #e6ecff;
+  --accent: #3c7cff;
+  --accent-soft: rgba(60, 124, 255, 0.12);
+  --danger: #ff6161;
+  --success: #4caf50;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app {
+  width: min(1800px, 97vw);
+  padding: 24px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.manual-link {
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px 12px;
+  transition: all 0.2s ease;
+}
+
+.manual-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.status {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.scratchpad {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.scratchpad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.scratchpad-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#scratchpadInput {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  font-family: "Fira Code", Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--panel-bg);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+button {
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+label {
+  font-size: 14px;
+}
+
+#delayInput {
+  margin-left: 8px;
+  padding: 4px 8px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text);
+  border-radius: 4px;
+  width: 80px;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr;
+  grid-template-rows: minmax(0, 1fr) 160px;
+  grid-template-areas:
+    "program stack heap registers"
+    "console console console console";
+  gap: 16px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.panel-program {
+  grid-area: program;
+}
+
+.panel-stack {
+  grid-area: stack;
+}
+
+.panel-heap {
+  grid-area: heap;
+}
+
+.panel-registers {
+  grid-area: registers;
+}
+
+.panel-capture {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  width: min(640px, 45vw);
+  max-width: 95vw;
+  height: min(560px, 75vh);
+  z-index: 1200;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+
+.panel-capture.hidden {
+  display: none !important;
+}
+
+.panel-capture .panel-body {
+  padding: 0;
+}
+
+.capture-title {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.capture-dragging .capture-title,
+.capture-title:active {
+  cursor: grabbing;
+}
+
+.capture-title-handle {
+  flex: 1;
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.panel-body {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--panel-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.program-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: 1;
+}
+
+.program-list li {
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.program-list li:last-child {
+  border-bottom: none;
+}
+
+.program-list li:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.program-list li.breakpoint::before {
+  content: "●";
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.program-list li.current {
+  background: rgba(76, 175, 80, 0.15);
+}
+
+.program-list li.next {
+  background: var(--accent-soft);
+}
+
+#registerTable,
+#stackTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#registerTable td,
+#stackTable td {
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+}
+
+.capture-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.capture-toolbar-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.capture-toolbar button {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.capture-meta {
+  font-size: 13px;
+  color: rgba(230, 236, 255, 0.7);
+}
+
+.capture-body {
+  display: flex;
+  gap: 16px;
+  min-height: 0;
+}
+
+.capture-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 230px;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: auto;
+}
+
+.capture-list li {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.18s ease;
+  font-size: 13px;
+}
+
+.capture-list li:last-child {
+  border-bottom: none;
+}
+
+.capture-list li:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.capture-list li.selected {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+}
+
+.capture-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.capture-summary {
+  font-size: 13px;
+  color: rgba(230, 236, 255, 0.82);
+}
+
+.capture-subsection {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.capture-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.capture-table {
+  flex: 1;
+  overflow: auto;
+  border-radius: 6px;
+}
+
+#captureRegisters,
+#captureStack {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#captureRegisters td,
+#captureStack td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+#captureRegisters td:first-child {
+  font-weight: 600;
+  color: rgba(230, 236, 255, 0.9);
+}
+
+#captureStack td:first-child {
+  width: 72px;
+  color: rgba(230, 236, 255, 0.7);
+}
+
+.capture-subsection table tr:last-child td {
+  border-bottom: none;
+}
+
+.capture-table-empty td {
+  text-align: center;
+  color: rgba(230, 236, 255, 0.6);
+  padding: 12px 8px;
+}
+
+.panel-capture.capture-collapsed {
+  height: auto;
+  min-height: 0;
+}
+
+.panel-capture.capture-collapsed .capture-body {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .panel-capture {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    height: min(70vh, 560px);
+  }
+}
+
+.heap-content {
+  padding: 12px;
+  font-size: 13px;
+}
+
+.heap-allocation {
+  margin-bottom: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.heap-allocation:last-child {
+  margin-bottom: 0;
+}
+
+.console {
+  grid-area: console;
+  min-height: 160px;
+}
+
+#consoleOutput {
+  margin: 0;
+  padding: 12px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 960px) {
+  body {
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .app {
+    padding: 16px;
+    height: auto;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .workspace .panel {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .console {
+    order: 4;
+  }
+}
